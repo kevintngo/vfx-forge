@@ -5,6 +5,8 @@
 Fifteen real-time visual effects for the browser, written from scratch in WebGL2 and GLSL. Every flame, cloud, rock,
 tree and sky is computed by shaders. There are no image textures, no 3D model files and no libraries.
 
+**[Open the live demo](https://kevintngo.github.io/vfx-forge/)**
+
 ![Eight of the effects in motion](docs/images/preview.webp)
 
 > **Photosensitivity warning:** several effects contain bright flashes.
