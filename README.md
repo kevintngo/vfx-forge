@@ -5,7 +5,7 @@
 Fifteen real-time visual effects for the browser, written from scratch in WebGL2 and GLSL. Every flame, cloud, rock,
 tree and sky is computed by shaders. There are no image textures, no 3D model files and no libraries.
 
-**[Open the live demo](https://kevintngo.github.io/vfx-forge/)**
+**[Watch all fifteen](https://kevintngo.github.io/vfx-forge/)** as videos, on any device. To run them live, see the quick start.
 
 ![Eight of the effects in motion](docs/images/preview.webp)
 
@@ -14,7 +14,7 @@ tree and sky is computed by shaders. There are no image textures, no 3D model fi
 ## Quick start
 
 ```bash
-git clone https://github.com/kevintngo/vfx-forge.git
+git clone --single-branch https://github.com/kevintngo/vfx-forge.git
 cd vfx-forge
 ```
 
@@ -26,6 +26,8 @@ python3 -m http.server 8000
 ```
 
 Then visit `http://localhost:8000`. A single effect opens at `index.html?effect=meteor`.
+
+`--single-branch` skips the website's videos, about 220 MB on the `gh-pages` branch.
 
 The scenes are heavy and need a strong graphics chip. If one runs slowly, lower the quality in the bottom bar.
 
