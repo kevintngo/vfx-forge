@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFX Forge — real-time effects in GLSL</title>
+<style>
+  :root { color-scheme: dark; --ink: #f4f2ef; --dim: #e2ded7; --line: rgba(255,255,255,.55); --control: rgba(8,8,10,.6); --focus: #ffd27a;
+          --halo: 0 0 1px #000, 0 0 2px #000, 0 0 4px #000, 0 0 9px rgba(0,0,0,.9), 0 0 18px rgba(0,0,0,.6); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #050506; color: var(--ink); font: 0.8125rem/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; cursor: grab; }
+  #view:active { cursor: grabbing; }
+  .hud { position: fixed; z-index: 2; pointer-events: none; transition: opacity .25s, visibility .25s; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  #view:focus-visible { outline-offset: -3px; }
+  .hud > * { pointer-events: auto; }
+  .hud { text-shadow: var(--halo); }
+  #head { left: 16px; top: 12px; }
+  #head .brand { font-size: 0.8125rem; color: var(--dim); }
+  #title { margin: 2px 0 0; font-size: 1.375rem; font-weight: 600; letter-spacing: .01em; }
+  #bar { left: 16px; right: 16px; bottom: 14px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  #ctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button, select { font: inherit; color: var(--ink); background: var(--control); border: 1px solid var(--line); border-radius: 0; padding: 4px 10px; cursor: pointer; }
+  button:hover, select:hover { background: rgba(8,8,10,.85); }
+  .meta { color: var(--dim); font-variant-numeric: tabular-nums; min-width: 6ch; }
+  #error { display: none; position: fixed; z-index: 5; left: 16px; right: 16px; top: 90px; max-height: 60vh; overflow: auto; white-space: pre-wrap;
+           font: 0.75rem/1.4 ui-monospace, Menlo, monospace; background: rgba(60,8,8,.94); border: 1px solid #a33; border-radius: 0; padding: 12px; }
+  body.clean .hud { opacity: 0; visibility: hidden; pointer-events: none; }
+  body.clean .hud > * { pointer-events: none; }
+
+  #gallery { display: none; }
+  body.gallery { overflow: auto; }
+  body.gallery #view, body.gallery #head, body.gallery #bar { display: none; }
+  body.gallery #gallery { display: block; max-width: 1320px; margin: 0 auto; padding: 56px 28px 64px; }
+  #gallery h1 { margin: 0 0 6px; font-size: 2.125rem; letter-spacing: -.01em; }
+  #gallery > p { margin: 0 0 30px; color: var(--dim); max-width: 70ch; }
+  #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; }
+  .card { display: block; color: inherit; text-decoration: none; background: #0d0d10; border: 1px solid var(--line); border-radius: 0; overflow: hidden; transition: transform .18s, border-color .18s; }
+  .card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.32); }
+  .card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  .card h2 { margin: 12px 16px 2px; font-size: 1.0625rem; }
+  .card p { margin: 0 16px 16px; color: var(--dim); }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" role="application" aria-label="Effect view. Space pauses, R restarts, S saves an image, H hides the controls, F toggles full screen, arrow keys change effect, Shift with arrows orbits, plus and minus zoom, 0 resets the view."></canvas>
+<header class="hud" id="head">
+  <a class="brand" href="index.html">All effects</a>
+  <h1 id="title"></h1>
+</header>
+<div class="hud" id="bar">
+  <select id="effect" aria-label="Effect"></select>
+  <div id="ctl">
+    <span class="meta" id="time"></span>
+    <span class="meta" id="fps"></span>
+    <button id="play" title="Space">Pause</button>
+    <button id="restart" title="R">Restart</button>
+    <select id="quality" title="Simulation and render quality" aria-label="Quality">
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+      <option value="ultra">Ultra</option>
+    </select>
+    <button id="save" title="S">Save image</button>
+  </div>
+</div>
+<pre id="error"></pre>
+<main id="gallery">
+  <h1>VFX Forge</h1>
+  <p>Real-time effects in GLSL. No textures, models or libraries.</p>
+  <div id="cards"></div>
+</main>
+
+<script src="engine/00_fx.js"></script>
+<script src="engine/01_gl.js"></script>
+<script src="engine/02_glsl.js"></script>
+<script src="engine/03_camera.js"></script>
+<script src="engine/04_noise.js"></script>
+<script src="engine/05_fluid.js"></script>
+<script src="engine/06_volume.js"></script>
+<script src="engine/07_geometry.js"></script>
+<script src="engine/08_post.js"></script>
+<script src="engine/09_app.js"></script>
+<script src="engine/10_surface.js"></script>
+<script src="engine/11_air.js"></script>
+<script src="engine/11_clouds.js"></script>
+<script src="engine/11_shadow.js"></script>
+<script src="engine/12_world.js"></script>
+<script src="engine/13_terrain.js"></script>
+<script src="engine/14_materials.js"></script>
+<script src="engine/15_rocks.js"></script>
+<script src="engine/16_vegetation.js"></script>
+<script src="engine/17_water.js"></script>
+<script src="engine/18_ao.js"></script>
+
+<script>
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const only = q.get('capture') === '1' ? q.get('effect') : null;
+    const all = ['explosion', 'lightning', 'fire', 'smoke', 'water', 'portal', 'beam', 'shield', 'frost', 'meteor',
+      'autocannon', 'blackhole', 'warp', 'teleport', 'blades'];
+    for (const id of only && /^[a-z_]+$/.test(only) ? [only] : all) document.write('<script src="effects/' + id + '.js"><\/script>');
+  })();
+</script>
+<script>FX.boot();</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+renders/tmp/
+renders/video/
+*.mp4
+*.log
