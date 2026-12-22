@@ -32,10 +32,10 @@
   #gallery { display: none; }
   body.gallery { overflow: auto; }
   body.gallery #view, body.gallery #head, body.gallery #bar { display: none; }
-  body.gallery #gallery { display: block; max-width: 1320px; margin: 0 auto; padding: 56px 28px 64px; }
+  body.gallery #gallery { display: block; max-width: 1320px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 28px) 64px; }
   #gallery h1 { margin: 0 0 6px; font-size: 2.125rem; letter-spacing: -.01em; }
   #gallery > p { margin: 0 0 30px; color: var(--dim); max-width: 70ch; }
-  #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; }
+  #cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 20px; }
   .card { display: block; color: inherit; text-decoration: none; background: #0d0d10; border: 1px solid var(--line); border-radius: 0; overflow: hidden; transition: transform .18s, border-color .18s; }
   .card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.32); }
   .card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
