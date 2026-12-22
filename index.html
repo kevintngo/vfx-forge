@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VFX Forge</title>
+<meta name="description" content="Fifteen visual effects made with code, as short videos.">
+<meta property="og:title" content="VFX Forge">
+<meta property="og:description" content="Fifteen visual effects made with code.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kevintngo.github.io/vfx-forge/">
+<meta property="og:image" content="https://kevintngo.github.io/vfx-forge/thumb.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffb454' d='M0 0h16v16H0z'/%3E%3Cpath fill='%230b0a09' d='M3 3h3l2 6 2-6h3L9.500 13h-3z'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; --bg: #0b0a09; --surface: #171412; --ink: #f3efe9; --dim: #c4bcb1; --edge: #8a8178; --accent: #ffb454;
+          --display: "Sofia Sans Extra Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+          --body: "Sofia Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; border-radius: 0; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.45 var(--body);
+         padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 16px; top: 8px; z-index: 2; background: var(--ink); color: var(--bg); padding: 8px 12px; }
+  .wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stage" "list" "foot"; }
+  header { grid-area: head; display: flex; align-items: baseline; gap: 6px 14px; flex-wrap: wrap; }
+  h1, h2 { font-family: var(--display); margin: 0; line-height: 1; text-wrap: balance; }
+  h1 { font-size: 2rem; font-weight: 800; }
+  header p, footer p { margin: 0; color: var(--dim); }
+  main { grid-area: stage; min-width: 0; }
+  .stage { width: min(100%, max(320px, calc((100vh - 320px) * 16 / 9))); width: min(100%, max(320px, calc((100svh - 320px) * 16 / 9))); margin: 0 auto; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; background: #000 center / cover no-repeat; cursor: pointer; }
+  video:fullscreen { background-image: none !important; }
+  video:-webkit-full-screen { background-image: none !important; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 4px 0 0; padding: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--edge); border-radius: 0; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 24px; margin-top: -9px; border: 0; border-radius: 0; background: var(--accent); }
+  input[type="range"]::-moz-range-track { height: 6px; background: var(--edge); border-radius: 0; }
+  input[type="range"]::-moz-range-thumb { width: 14px; height: 24px; border: 0; border-radius: 0; background: var(--accent); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+  .bar button { min-width: 48px; min-height: 44px; padding: 0 12px; flex: none; display: grid; place-items: center; }
+  #play { min-width: 4.75em; }
+  .bar button:hover, .bar button:active { border-color: var(--ink); }
+  #time { flex: 1; white-space: nowrap; color: var(--dim); font-variant-numeric: tabular-nums; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--edge); border-radius: 0; }
+  .info { margin-top: 10px; }
+  h2 { font-size: 1.6rem; font-weight: 700; }
+  #about { margin: 4px 0 0; color: var(--dim); max-width: 60ch; }
+  button { font: 600 1rem/1 var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--edge); cursor: pointer;
+           touch-action: manipulation; }
+  nav { grid-area: list; min-width: 0; }
+  ul { list-style: none; margin: 0; padding: 3px; display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  li { display: flex; }
+  li button { width: 100%; padding: 0; text-align: left; display: flex; flex-direction: column; scroll-margin: 6px; }
+  li img { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; }
+  li span { padding: 9px 10px; border-top: 4px solid transparent; overflow-wrap: anywhere; }
+  li button:hover, li button:active { border-color: var(--ink); }
+  li button[aria-current="true"] { border-color: var(--accent); }
+  li button[aria-current="true"] span { border-top-color: var(--accent); color: var(--accent); }
+  footer { grid-area: foot; font-size: .9375rem; }
+  footer a { color: var(--accent); display: inline-block; padding: 4px 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 379px) {
+    .bar { column-gap: 4px; }
+    .bar button { padding: 0 8px; }
+    #play { min-width: 4.25em; }
+    li span { padding-inline: 8px; }
+  }
+  @media (min-width: 620px) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 900px) { ul { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  @media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
+    body { padding-top: max(8px, env(safe-area-inset-top)); }
+    .wrap { grid-template-columns: minmax(0, 1fr) clamp(150px, 24vw, 210px); grid-template-areas: "head head" "stage list" "foot foot"; gap: 8px 12px; }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.25rem; }
+    .stage { width: min(100%, calc((100vh - 176px) * 16 / 9)); width: min(100%, calc((100svh - 176px) * 16 / 9)); min-width: min(100%, 320px); }
+    .info { margin-top: 6px; }
+    nav { overflow-y: auto; max-height: calc(100vh - 56px); max-height: calc(100svh - 56px); align-self: start; }
+    ul { grid-template-columns: minmax(0, 1fr); padding: 5px; }
+    li span { padding-inline: 6px; }
+  }
+  @media (forced-colors: active) {
+    li button[aria-current="true"] { border: 3px solid Highlight; }
+    input[type="range"]::-webkit-slider-runnable-track { border: 1px solid CanvasText; }
+    input[type="range"]::-webkit-slider-thumb { forced-color-adjust: none; background: Highlight; }
+    input[type="range"]::-moz-range-track { border: 1px solid CanvasText; }
+    input[type="range"]::-moz-range-thumb { forced-color-adjust: none; background: Highlight; }
+  }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap">
+</head>
+<body>
+<a class="skip" id="skip" href="#player">Skip to video</a>
+<div class="wrap">
+  <header>
+    <h1>VFX Forge</h1>
+    <p>Fifteen effects made with code</p>
+  </header>
+  <main>
+    <div class="stage">
+      <video id="player" loop muted playsinline preload="metadata" poster="img/explosion.jpg" style="background-image: url(img/explosion-s.jpg)" aria-label="Detonation clip" aria-describedby="about"></video>
+      <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Position in video">
+      <div class="bar">
+        <button type="button" id="play">Play</button>
+        <span id="time" aria-hidden="true">0:00</span>
+        <button type="button" id="prev" aria-label="Previous effect">←</button>
+        <button type="button" id="next" aria-label="Next effect">→</button>
+        <button type="button" id="full" aria-label="Full screen"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      </div>
+      <span class="sr" id="busy" role="status"></span>
+      <div class="info" aria-live="polite">
+        <h2 id="name">Detonation</h2>
+        <p id="about">A fuel charge bursts on a proving ground at dusk and rolls up into black smoke. Bright flash.</p>
+      </div>
+    </div>
+  </main>
+  <nav aria-label="Effects"><ul id="list"></ul></nav>
+  <footer><p>Recorded from WebGL2 shaders. No sound. <a href="https://github.com/kevintngo/vfx-forge">Code on GitHub</a></p></footer>
+</div>
+<script>
+(() => {
+  'use strict';
+  const effects = [
+    ['explosion', 'Detonation', 'A fuel charge bursts on a proving ground at dusk and rolls up into black smoke. Bright flash.'],
+    ['lightning', 'Thunderstrike', 'A storm strikes a dead tree on a wet moor and sets it alight, then hits a far peak. Flashes.'],
+    ['fire', 'Inferno', 'A brazier burns in a moonlit ruined courtyard, throwing sparks.'],
+    ['smoke', 'Signal', 'Pink and teal smoke streams across a wet landing pad at dawn as a helicopter arrives.'],
+    ['water', 'Depth charge', 'A blast throws a column of water out of a moonlit sea, which falls back as spray.'],
+    ['portal', 'Arcane portal', 'Carved signs light a stone arch that opens onto a desert under a ringed planet, then bursts shut. Bright flash.'],
+    ['beam', 'Ion cannon', 'A blue beam charges, hits a desert outpost and throws rock into the air. Bright flash.'],
+    ['shield', 'Aegis shield', 'Meteors hit a dome of glowing hexagons on a red plateau. A big one breaks through, and the base rebuilds the dome.'],
+    ['frost', 'Frost nova', 'Ice crystals burst from a frozen lake under an aurora, then shatter.'],
+    ['meteor', 'Meteor strike', 'A meteor hits a golden valley and raises a tall mushroom of dust. Bright flash.'],
+    ['autocannon', 'Autocannon', 'An automated turret fires at rock and steel targets late in the day. Flashes.'],
+    ['blackhole', 'Singularity', 'A black hole bends the stars and pulls a small moon apart.'],
+    ['warp', 'Warp jump', 'A starship jumps away from a planet and returns through a rift. Flashes.'],
+    ['teleport', 'Teleport', 'A cargo crate forms out of light in a hangar, vents cold vapor, then is sent away again. Flashes.'],
+    ['blades', 'Blade dance', 'Swords that fly on their own clash in a bamboo grove and cut stalks down. Flashes.'],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const player = $('player'), list = $('list'), play = $('play'), seek = $('seek'), full = $('full');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const small = matchMedia('(max-width: 719px), (max-height: 540px)');
+  let current = 0;
+  const buttons = effects.map(([id, name], i) => {
+    const li = document.createElement('li'), b = document.createElement('button'), img = document.createElement('img'), label = document.createElement('span');
+    b.type = 'button';
+    img.src = `img/${id}-s.jpg`;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = 640;
+    img.height = 360;
+    label.textContent = name;
+    b.append(img, label);
+    b.addEventListener('click', (e) => show(i, true, e.detail === 0));
+    li.append(b);
+    list.append(li);
+    return b;
+  });
+  function show(i, fromUser, byKeyboard) {
+    current = (i + effects.length) % effects.length;
+    const [id, name, about] = effects[current];
+    buttons.forEach((b, k) => b.setAttribute('aria-current', k === current ? 'true' : 'false'));
+    const file = `video/${id}${small.matches || navigator.connection?.saveData ? '-m' : ''}.mp4`;
+    if (!player.src.endsWith(file) || player.error) {
+      player.style.backgroundImage = `url(img/${id}-s.jpg)`;
+      player.poster = `img/${id}.jpg`;
+      player.src = file;
+      player.setAttribute('aria-label', `${name} clip`);
+      $('name').textContent = name;
+      $('about').textContent = about;
+    }
+    const nav = list.parentElement, box = nav.getBoundingClientRect(), item = buttons[current].getBoundingClientRect();
+    if (nav.scrollHeight > nav.clientHeight && (item.top < box.top || item.bottom > box.bottom)) nav.scrollTop += item.top - box.top - 5;
+    if (!fromUser) return;
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    if (!calm.matches) player.play()?.catch(() => {});
+    if (player.getBoundingClientRect().top < 0) {
+      player.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+      if (byKeyboard) play.focus({ preventScroll: true });
+    }
+  }
+  const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  let target = null, held = false, frame = 0, waiting = false, wait = 0, said = '';
+  const position = () => target ?? player.currentTime;
+  const paint = () => {
+    const d = player.duration || 0, t = position() || 0;
+    if (!held) seek.value = d ? Math.round((t / d) * 1000) : 0;
+    const shown = waiting ? 'Loading' : clock(t);
+    if ($('time').textContent !== shown) $('time').textContent = shown;
+    const value = `${player.paused ? Math.round(t * 10) / 10 : Math.floor(t)} of ${Math.round(d)} seconds`;
+    if (value !== said) seek.setAttribute('aria-valuetext', (said = value));
+  };
+  const seekTo = (t) => {
+    if (player.seeking) target = t;
+    else player.currentTime = t;
+    paint();
+  };
+  const follow = () => { paint(); if (!player.paused) frame = requestAnimationFrame(follow); };
+  const toggle = () => {
+    if (player.error) show(current, false);
+    if (player.paused) player.play()?.catch(() => {});
+    else player.pause();
+  };
+  play.addEventListener('click', toggle);
+  player.addEventListener('click', () => { if (!player.controls) toggle(); });
+  player.addEventListener('play', () => { play.textContent = 'Pause'; cancelAnimationFrame(frame); follow(); });
+  player.addEventListener('emptied', () => { target = null; });
+  for (const type of ['pause', 'emptied']) player.addEventListener(type, () => { play.textContent = 'Play'; paint(); });
+  player.addEventListener('seeked', () => {
+    if (target === null) return;
+    const t = target;
+    target = null;
+    player.currentTime = t;
+  });
+  for (const type of ['timeupdate', 'seeked', 'loadedmetadata']) player.addEventListener(type, paint);
+  const loading = (on) => { waiting = on; $('busy').textContent = on ? 'Loading' : ''; paint(); };
+  const settle = () => { clearTimeout(wait); wait = 0; if (waiting) loading(false); };
+  player.addEventListener('waiting', () => { wait ||= setTimeout(loading, 400, true); });
+  for (const type of ['playing', 'canplay', 'pause', 'emptied', 'error']) player.addEventListener(type, settle);
+  player.addEventListener('timeupdate', () => { if (player.readyState > 2 && !player.seeking) settle(); });
+  seek.addEventListener('input', () => { held = true; if (player.duration) seekTo((seek.value / 1000) * player.duration); });
+  for (const type of ['change', 'pointerup', 'pointercancel', 'blur']) seek.addEventListener(type, () => { held = false; });
+  seek.addEventListener('keydown', (e) => {
+    const way = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (!way || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    if (!player.duration) return;
+    const t = e.shiftKey ? (Math.floor(position() * 60 + 0.01) + way + 0.5) / 60 : position() + way * 0.5;
+    seekTo(Math.min(player.duration, Math.max(0, t)));
+  });
+  const element = player.requestFullscreen || player.webkitRequestFullscreen;
+  const own = (document.fullscreenEnabled || document.webkitFullscreenEnabled) && element;
+  const enter = own || player.webkitEnterFullscreen;
+  if (!enter) full.hidden = true;
+  if (element && !own) {
+    const ask = () => { if (player.webkitSupportsFullscreen === false) full.hidden = true; };
+    player.addEventListener('loadedmetadata', ask);
+    if (player.readyState > 0) ask();
+  }
+  full.addEventListener('click', () => {
+    const early = player.readyState < 1;
+    if (early && !own) { if (calm.matches) player.load(); else player.play()?.catch(() => {}); }
+    const refused = () => { if (!early) full.hidden = true; };
+    try { Promise.resolve(enter.call(player)).catch(refused); } catch (e) { refused(); }
+  });
+  for (const type of ['fullscreenchange', 'webkitfullscreenchange']) {
+    document.addEventListener(type, () => { player.controls = (document.fullscreenElement || document.webkitFullscreenElement) === player; });
+  }
+  $('prev').addEventListener('click', () => show(current - 1, true));
+  $('next').addEventListener('click', () => show(current + 1, true));
+  $('skip').addEventListener('click', (e) => { e.preventDefault(); play.focus(); });
+  player.addEventListener('error', () => {
+    play.textContent = 'Play';
+    $('about').textContent = 'This video did not load. Press Play to try again.';
+  });
+  const fromHash = () => effects.findIndex(([id]) => '#' + id === location.hash);
+  addEventListener('hashchange', () => { const i = fromHash(); if (i >= 0) show(i, false); });
+  show(Math.max(0, fromHash()), false);
+  if (player.readyState > 0) paint();
+  document.addEventListener('touchstart', () => {}, { passive: true });
+})();
+</script>
+</body>
+</html>
