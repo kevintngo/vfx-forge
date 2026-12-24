@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VFX Forge</title>
-<meta name="description" content="Fifteen visual effects made with code, as short videos.">
+<meta name="description" content="Fifteen visual effects made with code, as short videos with sound.">
 <meta property="og:title" content="VFX Forge">
 <meta property="og:description" content="Fifteen visual effects made with code.">
 <meta property="og:type" content="website">
@@ -69,6 +69,7 @@
     #play { min-width: 4.25em; }
     li span { padding-inline: 8px; }
   }
+  @media (max-width: 349px) { #time { order: 1; flex-basis: 100%; } }
   @media (min-width: 620px) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 900px) { ul { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
   @media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
@@ -101,43 +102,44 @@
   </header>
   <main>
     <div class="stage">
-      <video id="player" loop muted playsinline preload="metadata" poster="img/explosion.jpg" style="background-image: url(img/explosion-s.jpg)" aria-label="Detonation clip" aria-describedby="about"></video>
+      <video id="player" loop playsinline preload="metadata" poster="img/meteor.jpg" style="background-image: url(img/meteor-s.jpg)" aria-label="Meteor strike clip" aria-describedby="about"></video>
       <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Position in video">
       <div class="bar">
         <button type="button" id="play">Play</button>
         <span id="time" aria-hidden="true">0:00</span>
+        <button type="button" id="sound" aria-label="Mute"><svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><path d="M1 5.5h3L9 1.5v13L4 10.5H1z" fill="currentColor"/><path id="waves" d="M12 5.5c1.2 1.5 1.2 3.5 0 5M14.8 3c2.5 3 2.5 7 0 10" fill="none" stroke="currentColor" stroke-width="2"/><path id="cross" d="M12.5 5l6 6M18.5 5l-6 6" fill="none" stroke="currentColor" stroke-width="2" style="display: none"/></svg></button>
         <button type="button" id="prev" aria-label="Previous effect">←</button>
         <button type="button" id="next" aria-label="Next effect">→</button>
         <button type="button" id="full" aria-label="Full screen"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
       </div>
       <span class="sr" id="busy" role="status"></span>
       <div class="info" aria-live="polite">
-        <h2 id="name">Detonation</h2>
-        <p id="about">A fuel charge bursts on a proving ground at dusk and rolls up into black smoke. Bright flash.</p>
+        <h2 id="name">Meteor strike</h2>
+        <p id="about">A meteor hits a golden valley and raises a tall mushroom of dust. Bright flash.</p>
       </div>
     </div>
   </main>
   <nav aria-label="Effects"><ul id="list"></ul></nav>
-  <footer><p>Recorded from WebGL2 shaders. No sound. <a href="https://github.com/kevintngo/vfx-forge">Code on GitHub</a></p></footer>
+  <footer><p>Recorded from WebGL2 shaders. Sound effects made with ElevenLabs. <a href="https://github.com/kevintngo/vfx-forge">Code on GitHub</a></p></footer>
 </div>
 <script>
 (() => {
   'use strict';
   const effects = [
-    ['explosion', 'Detonation', 'A fuel charge bursts on a proving ground at dusk and rolls up into black smoke. Bright flash.'],
+    ['meteor', 'Meteor strike', 'A meteor hits a golden valley and raises a tall mushroom of dust. Bright flash.'],
+    ['warp', 'Warp jump', 'A starship jumps away from a planet and returns through a rift. Flashes.'],
+    ['autocannon', 'Autocannon', 'An automated turret fires at rock and steel targets late in the day. Flashes.'],
+    ['portal', 'Arcane portal', 'Carved signs light a stone arch that opens onto a desert under a ringed planet, then bursts shut. Bright flash.'],
+    ['shield', 'Aegis shield', 'Meteors hit a dome of glowing hexagons on a red plateau. A big one breaks through, and the base rebuilds the dome.'],
+    ['teleport', 'Teleport', 'A cargo crate forms out of light in a hangar, vents cold vapor, then is sent away again. Flashes.'],
+    ['beam', 'Ion cannon', 'A blue beam charges, hits a desert outpost and throws rock into the air. Bright flash.'],
+    ['smoke', 'Signal', 'Pink and teal smoke streams across a wet landing pad at dawn as a helicopter arrives.'],
+    ['blackhole', 'Singularity', 'A black hole bends the stars and pulls a small moon apart.'],
     ['lightning', 'Thunderstrike', 'A storm strikes a dead tree on a wet moor and sets it alight, then hits a far peak. Flashes.'],
     ['fire', 'Inferno', 'A brazier burns in a moonlit ruined courtyard, throwing sparks.'],
-    ['smoke', 'Signal', 'Pink and teal smoke streams across a wet landing pad at dawn as a helicopter arrives.'],
-    ['water', 'Depth charge', 'A blast throws a column of water out of a moonlit sea, which falls back as spray.'],
-    ['portal', 'Arcane portal', 'Carved signs light a stone arch that opens onto a desert under a ringed planet, then bursts shut. Bright flash.'],
-    ['beam', 'Ion cannon', 'A blue beam charges, hits a desert outpost and throws rock into the air. Bright flash.'],
-    ['shield', 'Aegis shield', 'Meteors hit a dome of glowing hexagons on a red plateau. A big one breaks through, and the base rebuilds the dome.'],
     ['frost', 'Frost nova', 'Ice crystals burst from a frozen lake under an aurora, then shatter.'],
-    ['meteor', 'Meteor strike', 'A meteor hits a golden valley and raises a tall mushroom of dust. Bright flash.'],
-    ['autocannon', 'Autocannon', 'An automated turret fires at rock and steel targets late in the day. Flashes.'],
-    ['blackhole', 'Singularity', 'A black hole bends the stars and pulls a small moon apart.'],
-    ['warp', 'Warp jump', 'A starship jumps away from a planet and returns through a rift. Flashes.'],
-    ['teleport', 'Teleport', 'A cargo crate forms out of light in a hangar, vents cold vapor, then is sent away again. Flashes.'],
+    ['explosion', 'Detonation', 'A fuel charge bursts on a proving ground at dusk and rolls up into black smoke. Bright flash.'],
+    ['water', 'Depth charge', 'A blast throws a column of water out of a moonlit sea, which falls back as spray.'],
     ['blades', 'Blade dance', 'Swords that fly on their own clash in a bamboo grove and cut stalks down. Flashes.'],
   ];
   const $ = (id) => document.getElementById(id);
@@ -207,6 +209,20 @@
     else player.pause();
   };
   play.addEventListener('click', toggle);
+  const sound = $('sound');
+  const showSound = () => {
+    const off = player.muted || player.volume === 0;
+    sound.setAttribute('aria-label', off ? 'Unmute' : 'Mute');
+    $('waves').style.display = off ? 'none' : '';
+    $('cross').style.display = off ? '' : 'none';
+  };
+  sound.addEventListener('click', () => {
+    const off = player.muted || player.volume === 0;
+    player.muted = !off;
+    if (off && player.volume === 0) player.volume = 1;
+  });
+  player.addEventListener('volumechange', showSound);
+  showSound();
   player.addEventListener('click', () => { if (!player.controls) toggle(); });
   player.addEventListener('play', () => { play.textContent = 'Pause'; cancelAnimationFrame(frame); follow(); });
   player.addEventListener('emptied', () => { target = null; });
